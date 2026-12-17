@@ -778,3 +778,19 @@ navigation requires native prev/next) and is explained with the native cmd 272
 relative-jump mechanism in docs/screenoff-key-investigation.md §13. The §12
 play/pause acceptance item is closed; earlier standing items (first-post-update
 boot anomaly, 20261201 baseline) are unaffected.
+
+## Dead-code inventory — 2026-12-17
+
+228 B of dead payload text (0 B BSS) is inventoried in
+docs/screenoff-key-investigation.md §14 with exact cleanup paths: ~16 B
+`playback_global_decoder_return` + the three unregistered
+`global_key_return_*` hook patches are PR-introduced and deliberately kept
+(wire via HOOKS or delete the four files; keep the live 2 B
+`playback_global_key` trampoline); 212 B of pre-existing prototype speed API
+(`speed_reset`/`speed_packet_init`/`speed_packet_position`, pulled in by
+`playback/speed_core.c` including experiments/audiobook_speed/speed.c) is
+tracked upstream as issue #2 with a guard-macro fix — do not fix it in the
+screen-off branch. Rescan method: `nm -g --print-size` on playback.elf plus
+word-boundary greps (plain `speed_reset` greps conflate the live
+`playback_speed_reset`). PR #1 carries a reviewer comment on the
+PR-introduced part.

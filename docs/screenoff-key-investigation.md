@@ -229,7 +229,8 @@ Our hook replaces the directional phase 2–5 cases with
   them would extend the screen-on filter to the four module0 decoder callers;
   that was deliberately NOT done here (untested on hardware, menu-interaction
   risk unassessed). The `0x3063c48` hook would remain compatible with the new
-  stub (consumed path already returns 0).
+  stub (consumed path already returns 0). Full inventory with sizes and exact
+  cleanup/wiring steps: §14.
 - **Test harness lesson**: never hardcode function addresses that depend on
   link order; resolve with `arm-none-eabi-nm`. The refactor adding
   `playback_global_key` ahead of `playback_player_key` broke 4 tests silently
@@ -347,3 +348,64 @@ folder-playback and music-library Prev/Next skip tracks. Both are intended.
   (key 19/20, 0xa5/0xba table ops) or the MusicService queue/command word
   ([r5+4] stores 5/6/7/8 in the screen-on module-27 handlers). Behavior is
   field-verified correct, so no further static tracing was warranted.
+
+## 14. Dead-code inventory and exact cleanup paths (2026-12-17)
+
+Found via `arm-none-eabi-nm -g --print-size` on `out/playback/playback.elf`
+cross-checked with word-boundary greps (`grep -rlw`) over playback/, tools/,
+patches/, src/ and tests/. Note: a plain substring grep for `speed_reset`
+conflates the dead `speed_reset` with the live `playback_speed_reset` — use
+`-w`. Totals: **228 B dead text, 0 B dead BSS**. Payload budget context:
+56304 B boundary (0x03092400..0x0309fff0); at the 20261205 build usage was
+28008 text + 27952 BSS = 344 B headroom.
+
+### 14.1 PR-introduced (screen-off feature branch) — ~16 B + 3 repo files
+
+- `playback_global_decoder_return` (`playback/global_key.S`, ~16 B at
+  0x03098df4 in the 20261205 payload): decoder-return wrapper; its only
+  referents are the three unregistered hook patches below.
+- `playback/hooks/global_key_return_636f2.S`, `_63b84.S`, `_63c48.S`: 4-byte
+  patches for the decoder's return sites (macro return 0x030636f2, screen-on
+  return 0x03063b84, screen-off return-0 0x03063c48). Assembled into
+  `.patch` artifacts but absent from HOOKS, so never applied to the image.
+- The C trampoline `playback_global_key` (2 B, `b player_key_message`) is
+  **live** — the registered `screenoff_key` stub calls it. Keep it.
+- Cleanup option A (reject the epilogue-filter idea): delete the four files
+  above. No code, tool or test references them; only prose mentions exist
+  (§8, this section, docs/audiobook-player-controls.md, AGENTS.md, PR #1
+  comment). Then rebuild (`make audiobook AUDIOBOOK_DATE=...`) and run the
+  full suite. Zero behavior change expected — the code never ran.
+- Cleanup option B (wire it): register the three HOOKS entries
+  `(0,0x030636f2,4)`, `(0,0x03063b84,4)`, `(0,0x03063c48,4)` with matching
+  patch names. This extends screen-on directional filtering to the four
+  module0 decoder callers; assess menu-interaction risk and hardware-test
+  before shipping. The 0x3063c48 entry stays compatible with the screen-off
+  stub (consumed path already returns 0).
+- A PR comment documents this for reviewers:
+  https://github.com/pkronstrom/echo-nano-audiobooks/pull/1
+
+### 14.2 Pre-existing upstream — 212 B (issue #2, do not fix in this branch)
+
+- `speed_reset` (32 B @ 0x03098608), `speed_packet_init` (84 B @
+  0x03098628), `speed_packet_position` (96 B @ 0x0309867c) from
+  `experiments/audiobook_speed/speed.c`, compiled into the payload because
+  `playback/speed_core.c` does `#include "../experiments/audiobook_speed/speed.c"`.
+  Zero firmware references: the firmware uses its own `playback_speed_reset`
+  (playback/speed.c) and replaced the packet-positioning approach during the
+  P4e integration. The host prototype tests DO use all three
+  (experiments/audiobook_speed/test_speed.c) — exclude, never delete.
+- No owned statics/BSS: the only file-scope static
+  (`speed_test_current_comparisons`) is compiled out when `SPEED_TEST_METRICS`
+  is undefined; verified absent from the payload.
+- Exact cleanup (upstream issue #2 carries the full write-up): wrap the three
+  functions in `#ifndef SPEED_FIRMWARE_MINIMAL ... #endif` in the prototype
+  `speed.c` (mirroring the existing `SPEED_TEST_METRICS` guard at speed.c:8)
+  and `#define SPEED_FIRMWARE_MINIMAL` at the top of `playback/speed_core.c`
+  before the include. Expected: firmware text 28008 → ~27796, headroom 344 →
+  ~556 B; host builds and tests unchanged. Verify with `make audiobook` +
+  full suite + host prototype test rebuild.
+- Upstream issue: https://github.com/pkronstrom/echo-nano-audiobooks/issues/2
+- Stale-docs note: root AGENTS.md claims experiments/audiobook_speed/ is
+  "NOT linked into firmware" — untrue since the P4e speed integration
+  (speed_core.c deliberately links the prototype core). Issue #2 suggests
+  correcting it alongside the cleanup.
