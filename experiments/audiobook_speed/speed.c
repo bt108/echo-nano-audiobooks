@@ -20,9 +20,11 @@ int speed_init(speed_state *s,unsigned rate,unsigned channels,unsigned quarters)
     memset(s,0,sizeof *s); s->sample_rate=rate; s->channels=channels; s->quarters=quarters; s->ready=READY;
     return 0;
 }
+#ifndef SPEED_FIRMWARE_MINIMAL
 void speed_reset(speed_state *s) {
     if(s && s->ready==READY) (void)speed_init(s,s->sample_rate,s->channels,s->quarters);
 }
+#endif
 /* Mean absolute difference: use 64-bit cross products when comparing means.
  * At 48k and full-scale opposing samples, a 32-bit product can overflow. */
 static unsigned search(const int16_t *samples,unsigned stride,unsigned first,unsigned last,unsigned sample_step) {
@@ -160,6 +162,7 @@ int speed_process(speed_state *s,const int16_t *input,size_t input_frames,int eo
     *result=r;return 0;
 }
 
+#ifndef SPEED_FIRMWARE_MINIMAL
 int speed_packet_init(speed_packet *packet,const speed_result *result) {
     if(!packet || !result || result->produced>SPEED_PACKET_MAX_FRAMES ||
        result->source_end<result->source_begin) return -1;
@@ -168,6 +171,8 @@ int speed_packet_init(speed_packet *packet,const speed_result *result) {
     packet->source_begin=result->source_begin;packet->source_end=result->source_end;
     packet->output_frames=(uint32_t)result->produced;return 0;
 }
+#endif
+#ifndef SPEED_FIRMWARE_MINIMAL
 int speed_packet_position(const speed_packet *packet,uint32_t consumed_frames,uint64_t *source_frame) {
     if(!packet || !source_frame || packet->output_frames>SPEED_PACKET_MAX_FRAMES ||
        consumed_frames>packet->output_frames || packet->source_end<packet->source_begin) return -1;
@@ -181,3 +186,4 @@ int speed_packet_position(const speed_packet *packet,uint32_t consumed_frames,ui
     *source_frame=packet->source_begin+consumed_frames+skipped;
     return 0;
 }
+#endif

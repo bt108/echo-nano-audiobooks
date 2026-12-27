@@ -24,9 +24,13 @@ playback_screenoff_key_hook:
     bl      playback_global_key
     cmp     r0, #0
     bne     .Lnative
-    b       0x3063c3c             /* consumed: native cleanup + return-0 epilogue */
+    movw    r12, #:lower16:0x3063c3d
+    movt    r12, #:upper16:0x3063c3d
+    bx      r12                   /* consumed: native cleanup + return-0 epilogue */
 .Lnative:
     movw    r1, #4
     movt    r1, #0x4000           /* r1 = 0x40000004, the patched ldr value */
     subs    r0, r4, r1            /* re-execute the patched subs: r0 = r4 - 0x40000004 */
-    b       0x3063b8c             /* resume native screen-off conversion */
+    movw    r12, #:lower16:0x3063b8d
+    movt    r12, #:upper16:0x3063b8d
+    bx      r12                   /* resume native screen-off conversion */

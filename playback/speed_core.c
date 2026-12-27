@@ -1,4 +1,7 @@
-/* Shared with the sanitizer-tested host prototype. */
+/* Shared with the sanitizer-tested host prototype. The firmware build excludes
+ * the three packet/position helpers (speed_reset, speed_packet_init,
+ * speed_packet_position) that only host tests need. */
+#define SPEED_FIRMWARE_MINIMAL
 #include "../experiments/audiobook_speed/speed.c"
 /* Freestanding overlap-safe copy; no allocator or hosted libc dependency. */
 void *memmove(void *destination,const void *source,size_t length)

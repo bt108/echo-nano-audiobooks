@@ -6,7 +6,9 @@
 browser_sort_native_count:
     push {r4,r5,r6,lr}
     mov r4,r1
-    b.w 0x03079752
+    .align 2
+    ldr pc,[pc,#0]
+    .word 0x03079753
 .global browser_sort_select_bridge
 .thumb_func
 browser_sort_select_bridge:
@@ -17,10 +19,16 @@ browser_sort_select_bridge:
     cmp r0,#2
     beq 2f
     ldrb.w r5,[r4,#78]
-    b.w 0x0307acfc
-1:  b.w 0x0307af40
+    .align 2
+    ldr pc,[pc,#0]
+    .word 0x0307acfd
+1:  .align 2
+    ldr pc,[pc,#0]
+    .word 0x0307af41
 
-2:  b.w 0x0307b076
+2:  .align 2
+    ldr pc,[pc,#0]
+    .word 0x0307b077
 
 /* Same frame and continuations as the resident navigation_event_bridge.
  * browser_book_event runs cold preparation before the resident dispatcher. */
@@ -34,8 +42,12 @@ browser_book_event_bridge:
     beq 3f
     subs r4,r0,#1
     pop {r0-r3,r12,lr}
-    b.w 0x0307b758
+    .align 2
+    ldr pc,[pc,#0]
+    .word 0x0307b759
 3:  pop {r0-r3,r12,lr}
     ldr r0,[sp,#32]
     ldr r10,=0x0300d164
-    b.w 0x0307b320
+    .align 2
+    ldr pc,[pc,#0]
+    .word 0x0307b321
