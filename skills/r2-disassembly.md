@@ -5,6 +5,14 @@ Purpose: trace native callers, verify hook addresses, confirm what registers hol
 at patch sites before writing assembly patches. Do not rediscover this on
 another machine.
 
+## Rules
+
+- `module33.bin` is raw Thumb code with load base `0x03080470`. Always use
+  absolute addresses.
+- Resolve symbols with `arm-none-eabi-nm -n playback.elf`.
+- Keep stock and patched images separate, and say which one you are reading.
+- Code after an unconditional branch is not proven reachable. Check xrefs first.
+
 ## Setup
 
 Requires `arm-none-eabi-objdump`, `arm-none-eabi-nm`, `r2`, `python3`.

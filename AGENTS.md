@@ -1,3 +1,15 @@
+Keep PROGRESS.md up to date. Add an entry after each attempt:
+- Question being answered
+- Command run and what it showed
+- Verified facts (with evidence) vs guesses
+- Ruled out
+- Next step
+If 3 entries in a row add no verified fact or ruled-out option,
+stop and ask me.
+
+Read the repo skills in `skills/` before related work (start with
+`skills/r2-disassembly.md` for firmware disassembly).
+
 # Device work: read this first
 
 Before any Nano device operation, firmware build proposed for installation, or
