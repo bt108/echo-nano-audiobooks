@@ -59,6 +59,10 @@ Legend: **VERIFIED** = I ran the command or read the code/output and confirm it.
   hold Play/Pause goes back, Vol Up/Down selects — but don't know the delete key.
 - **Automatic book preparation never worked on device** — books needed
   `tools/prepare_book.py` on a computer.
+- **End-of-book freeze (diagnostic build 20261125)**: at the end of
+  *Bhagavad Lila Part 3*, the playback screen freezes; only volume control and
+  power off work. Root cause unknown; planned to check it out (see
+  "Reported issue — end-of-book freeze" below).
 
 ### Uncommitted (working tree)
 - `recon/` directory (7 files): untracked, intentionally not committed.
@@ -171,6 +175,25 @@ Move auto-prep removal earlier if the space is needed for features.
 - Device tests (USER): none for this phase.
 - Gate for phase 1: volume control located OR documented as not-found (sleep
   timer then deferred). Phase 1 does not depend on this.
+
+### Reported issue — end-of-book freeze (diagnostic build 20261125)
+- Observation (USER): when *Bhagavad Lila Part 3* reaches the end of the book,
+  the playback screen freezes. Volume control and power off still work; other
+  controls do not recover the screen.
+- Scope: check it out before changing playback behavior.
+- Investigation plan:
+  1. Confirm the exact end state: last track ends naturally, auto-advance, or
+     last-track stop; what remains displayed.
+  2. Check whether the freeze correlates with the temporary diagnostic build
+     20261125 only (its only change is the `DIAG_LOG` root-file write at
+     `playback_begin`), or whether it also reproduces on the prior build.
+  3. Inspect end-of-book, auto-advance and queue-exhaustion paths in
+     `playback/session.c`, `playback/runtime.c`, `playback/queue.c`, and the
+     native UI redraw/loop path for a lockup (blocked FS lock, infinite loop,
+     or final-screen state).
+  4. Report findings and proposed fix to the user; stop for approval before
+     implementation.
+- No code changes for this issue until findings and design are approved.
 
 ### Phase 1 — Now Playing fix
 - Branch: `phase-1-now-playing`

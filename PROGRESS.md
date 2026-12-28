@@ -56,6 +56,24 @@
 - Next step: User flashes 20261125 custom image (or uses recovery if needed)
   and reads `DIAG.TXT` after each scenario.
 
+## 2026-12-28 — end-of-book freeze report added to plan
+
+- Question being answered: What new device issue was reported and how will it
+  be checked?
+- Command run and what it showed: User reported that on diagnostic build
+  20261125, at the end of *Bhagavad Lila Part 3*, the playback screen freezes
+  and only volume control and power off work.
+- Verified facts (USER report): playback screen freeze at end of that book on
+  build 20261125; volume control and power off remain responsive.
+- Guesses: whether this is caused by the temporary diagnostic file write,
+  native end-of-book handling, a blocked/overlapping lock, or an unrelated
+  prior issue is unknown; no analysis performed.
+- Ruled out: nothing yet.
+- Next step: Follow the investigation plan added to `PLAN.md`
+  ("Reported issue — end-of-book freeze"): confirm exact end state, compare
+  against prior build, inspect end-of-book/auto-advance/UI path, then report
+  findings and stop for approval before any code change.
+
 ## 2026-12-28 — session wrap-up
 
 - Question being answered: What is the exact state of the Phase 1
