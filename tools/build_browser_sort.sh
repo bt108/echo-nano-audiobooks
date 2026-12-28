@@ -30,19 +30,6 @@ def resident_bindings(symbol_table,payload):
         ('FOLDER_LAUNCH_ADDR','playback_folder_launch','T',None),
         ('BOOK_NAV_INIT_ADDR','navigation_browser_init','T',None),
         ('BOOK_NAV_EVENT_ADDR','navigation_event','T',None),
-        ('BOOK_DIRECTORY_ADDR','playback_browser_directory','T',None),
-        ('BOOK_LOOKUP_ADDR','playback_lookup','T',None),
-        ('BOOK_WRITE_TRY_ADDR','journal_try_write','T',None),
-        ('BOOK_WRITE_END_ADDR','journal_end_write','T',None),
-        ('BOOK_CRC_ADDR','book_crc','T',None),
-        ('BOOK_OPEN_ADDR','playback_open','T',None),
-        ('BOOK_READ_ADDR','playback_read','T',None),
-        ('BOOK_CLOSE_ADDR','playback_close','T',None),
-        ('BOOK_ROOTS_ADDR','roots','b',0x160),
-        ('BOOK_ROOT_COUNT_ADDR','root_count','b',1),
-        ('BOOK_CHOOSER_ADDR','chooser','b',1),
-        ('BOOK_MENU_ACTIVE_ADDR','active','b',1),
-        ('BOOK_MENU_RETURNING_ADDR','returning','b',1),
     )
     bound={}
     for macro,name,kind,size in requests:
@@ -79,7 +66,7 @@ flags=(-mthumb -mcpu=cortex-m3 -Os -std=gnu11 -ffreestanding -fno-common
        -fno-strict-aliasing -fstack-usage -ffunction-sections -fdata-sections
        -Wall -Wextra -Werror -DBROWSER_ORDER_CAPACITY=64 -Isrc -Ibrowser_sort -Iplayback -I"$out")
 objs=()
-for source in browser_sort/*.c browser_sort/*.S src/libc.c experiments/auto_book_prepare/playlist.c experiments/native_file_creation/guarded_create.c; do
+for source in browser_sort/*.c browser_sort/*.S src/libc.c; do
     object="$out/obj/$(basename "${source%.*}").o"
     arm-none-eabi-gcc "${flags[@]}" -c "$source" -o "$object"
     objs+=("$object")

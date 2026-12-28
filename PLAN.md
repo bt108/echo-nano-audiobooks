@@ -6,13 +6,12 @@ pkronstrom/echo-nano-audiobooks and NaniteCFW in README.
 
 ## Current baseline
 
-- Pre-cleanup main at 74d056d; GCC 14.2.1 build is reproducible. Build date
-  20261124 gives custom 05ae7071...fc22563b and recovery d4ce1449...5e76e10.
+- Main after step 2 cleanup; GCC 14.2.1 build is reproducible. Build date
+  20261124 gives custom c0ec332c...dd768 and recovery d4ce1449...5e76e10.
 - Resident payload 27,880 text + 27,952 BSS = 55,832 B, 472 B below 0x0309fff0.
-  Browser 14,012 text + 5,320 BSS (includes auto-prep still to remove).
-- 607 host/ARM tests pass in 67 modules; the parallel runner in
-  tools/run_tests.py completes the full suite in about 5.7 minutes on 4 workers
-  (about 9.3 minutes serially).
+  Browser 3,520 text + 5,320 BSS (10,492 B text freed by step 2), ending at
+  0x0307db00, 10,608 B below 0x03080470.
+- 521 host/ARM tests pass in 61 modules using tools/run_tests.py.
 - a761cba was flashed and boots on the user's device; 20261205 screen-off seek
   checklist was completed by the user (book seek, play/pause, folder/music
   native skip, other buttons).
@@ -36,44 +35,45 @@ pkronstrom/echo-nano-audiobooks and NaniteCFW in README.
 - README and guides rewritten for the Echo Nano Audiobooks project; make test
   uses tools/run_tests.py to run test modules across CPU cores.
 
+## Completed step 2: remove automatic preparation
+
+- Audit after a761cba found no firmware behavior change on main (only docs,
+  skills, PLAN, tests and build/icon path changes). Diagnostic branch
+  phase-1-diagnostic-logging (37f9d9e, worktree /tmp/opencode/echo-nano-diag)
+  remains separate and was not merged.
+- Removed browser_prepare_book, eligible, PREP state, guarded writer imports
+  and the prep branch from browser_sort/adapter.c; deleted
+  experiments/auto_book_prepare and experiments/native_file_creation and
+  prep-only tests. Kept tools/prepare_book.py, host preparation tests, and
+  sorting/playback coverage. Updated resident bindings and docs.
+- Build for 20261124 passed; full suite passed 521 tests in 61 modules.
+  Playback sources and resident payload were unchanged. This is host/build
+  verification only, not device boot validation.
+
 ## Open bugs and tasks (in order)
 
-1. Step 2 cleanup and unwanted-change audit:
-   - Audit firmware changes after commit a761cbaead09a15d919fc8bb58a3dd910638f83d.
-     Main commits cce0685, b6f97d9 and 74d056d only touch docs, skills and PLAN.
-     Branch phase-1-diagnostic-logging (37f9d9e, worktree
-     /tmp/opencode/echo-nano-diag) adds temporary DIAG_LOG code in
-     playback/session.c and tools/build_playback.sh; undo/remove those
-     diagnostic edits. Check any other firmware edits after a761cba; ask the
-     user if in doubt.
-   - Remove automatic book preparation from firmware: remove
-     browser_prepare_book, eligible, PREP state/writer imports and prep branch
-     from browser_sort/adapter.c; remove experiments/auto_book_prepare and
-     experiments/native_file_creation and their build/test dependencies. Keep
-     tools/prepare_book.py. Measure browser bytes freed; run full tests/build;
-     one device check later (2-3 test rounds total available).
-2. End-of-book freeze: user report on 20261125 diagnostic build at end of
+1. End-of-book freeze: user report on 20261125 diagnostic build at end of
    Bhagavad Lila Part 3; volume and power still work. Confirm last-track /
    auto-advance/queue-exhaustion state, check whether it reproduces without
    DIAG_LOG, inspect playback/session.c, queue.c, runtime.c and native redraw.
    Report findings before changing playback behavior.
-3. Now Playing after reboot: book opens as plain music. Diagnostics:
+2. Now Playing after reboot: book opens as plain music. Diagnostics:
    playbook-reboot-nowplaying meta 00000063 (f2=0x63, active=0, pending=0);
    music cases 00000001; book auto-advance 00050063. Existing playback_prepare
    hook/book_load path can restore a valid last book when active==0 and
    pending==0; avoid touching music behavior. Tests + device check.
-4. Bookmarks: Volume Down double-press reports Bookmark failed while menu
+3. Bookmarks: Volume Down double-press reports Bookmark failed while menu
    save works; check missing/corrupt BOOK.BMK and gesture capture/feedback
    path. Ensure bookmark list opened from Now Playing has Play/Delete parity
    with Audiobooks list, completion without interrupting playback. Delete flow
    is documented in docs/user-guide.md (Play/Pause, Vol Up/Down, confirm).
-5. Sleep timer with fade (only after bugs): presets 5/10/20/30 min; fade over
+4. Sleep timer with fade (only after bugs): presets 5/10/20/30 min; fade over
    30 s then pause and stay on; Play/Pause during fade restores volume and
    restarts timer; never save faded volume. Blocked: no native volume control
    found yet. Timebox discovery; drop if not found quickly. Known: TICKS
    0x0300d144 (100 Hz), pause state 0x0300d81a, native pause 0x030816ee,
    resume 0x03081f10.
-6. Optional last: power saving A/B (POWER_SAVE=1); excluded by default.
+5. Optional last: power saving A/B (POWER_SAVE=1); excluded by default.
 
 ## Constraints
 

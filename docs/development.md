@@ -32,7 +32,7 @@ dated one day later. The build rejects other stock versions and enforces the
 memory layout. Date must be newer than the firmware on the player; recovery
 image must be newer than the custom image. With the current source,
 AUDIOBOOK_DATE=20261124 produces custom SHA-256
-05ae7071d578f6bccf91fbf134225ad9e8336bc45d6f1da205e59adafc22563b and
+c0ec332c04594429e89dfff2fd2e8f786c41b4ef0eca40bf4e504c403c9dd768 and
 recovery SHA-256
 d4ce14490aa4e8605e21b5a9f9a423e887ce5ae0494948da076299db65e76e10.
 No releases or CI workflows are maintained.
@@ -51,14 +51,11 @@ use Python unittest.
   Shuffle scope and CFWLOG.
 - `playback/`: resident audiobook code and hooks. Built by
   `tools/build_playback.sh`; linked at 0x03092400 with loader at 0x03072e28.
-- `browser_sort/`: native File Browser overlay (natural folder sorting, sorted
-  folder playback and, until the next cleanup step, automatic book preparation).
+- `browser_sort/`: native File Browser overlay (natural folder sorting and
+  sorted folder playback).
 - `experiments/audiobook_speed/`: host-tested speed core; its core is included
   by playback/speed_core.c, while host-only packet helpers are excluded by
   SPEED_FIRMWARE_MINIMAL.
-- `experiments/auto_book_prepare/` and `experiments/native_file_creation/`:
-  automatic preparation code linked into browser_sort; known not to work on
-  device and scheduled for removal in PLAN.md.
 - `tools/`: build/patch/image helpers, `run_tests.py` (parallel test runner),
   `prepare_book.py` (host book preparation) and `icons.py` with
   `assets/icons.json` (frozen menu bitmaps). `tools/playback_layout.py`
@@ -85,12 +82,14 @@ startup stub at 0x030660ca invalidates the header before callbacks to avoid
 accepting retained old payload RAM. The loader reuses the 84-byte out-of-bounds
 debug string and calls the payload entry.
 
-Baseline payload (before the planned auto-prep removal): playback 27,880 text
-+ 27,952 BSS = 55,832 B, leaving 472 B below 0x0309fff0; browser 14,012 text +
-5,320 BSS, ending at 0x030803f8, 120 B below the decoder boundary 0x03080470.
-This is static allocation headroom, not a stack bound. Do not raise the upper
-limit to fit new code; free static space first. Unused global-key files and
-host-only speed packet helpers were already removed from the firmware.
+Current payload: playback 27,880 text + 27,952 BSS = 55,832 B, leaving 472 B
+below 0x0309fff0; browser 3,520 text + 5,320 BSS, ending at 0x0307db00, 10,608 B
+below the decoder boundary 0x03080470. Removing automatic book preparation
+freed 10,492 B of browser text and 0 B of BSS. The browser overlay keeps
+natural sorting and sorted folder playback. This is static allocation headroom,
+not a stack bound. Do not raise the upper limit to fit new code; free static
+space first. Unused global-key files and host-only speed packet helpers were
+already removed from the firmware.
 
 ## Image format
 
@@ -175,8 +174,6 @@ Known bugs (see PLAN.md for next actions):
 - Bookmark gesture (Volume Down double-press reports failure) while saving via
   the Bookmarks menu works. Check missing/corrupt BOOK.BMK and the gesture
   feedback path before assuming the hook is broken.
-- Automatic preparation never worked on device; it is still linked into
-  browser_sort pending removal. Use tools/prepare_book.py.
 
 Volume is entirely native; no resident volume register/setter has been found
 yet. Known unrelated state: pause state u16 at 0x0300d81a (0 playing, 3

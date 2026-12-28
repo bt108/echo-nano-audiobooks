@@ -25,18 +25,17 @@ class ResidentBindingTests(unittest.TestCase):
   return namespace['resident_bindings']
  def fixture(self):
   payload=struct.pack('<4I',0x32504e45,0x03092411,0x03092600,0x03092a00)+bytes(496)
-  functions=['playback_folder_launch','navigation_browser_init','navigation_event','playback_browser_directory','playback_lookup','journal_try_write','journal_end_write','book_crc','playback_open','playback_read','playback_close']
+  functions=['playback_folder_launch','navigation_browser_init','navigation_event']
   rows=[f'{0x03092410+i*8:08x} 00000008 T {name}' for i,name in enumerate(functions)]
-  rows += ['03092600 00000160 b roots','03092760 00000001 b root_count','03092761 00000001 b chooser','03092762 00000001 b active','03092763 00000001 b returning','03092770 00000004 b active']
   return payload,rows
- def test_selects_unique_sized_local_and_public_symbols(self):
+ def test_selects_public_resident_functions(self):
   payload,rows=self.fixture();bound=self.binding()('\n'.join(rows),payload)
-  self.assertEqual(bound['BOOK_MENU_ACTIVE_ADDR'],0x03092762)
-  self.assertEqual(bound['BOOK_ROOTS_ADDR'],0x03092600)
+  self.assertEqual(bound['FOLDER_LAUNCH_ADDR'],0x03092410)
+  self.assertEqual(bound['BOOK_NAV_INIT_ADDR'],0x03092418)
   self.assertEqual(bound['BOOK_NAV_EVENT_ADDR'],0x03092420)
  def test_rejects_ambiguous_wrong_type_and_out_of_bounds_bindings(self):
   payload,rows=self.fixture();bind=self.binding()
-  for changed in [rows+[rows[-3]], [r.replace(' b roots',' B roots') for r in rows], [r.replace('03092600 00000160 b roots','03092900 00000160 b roots') for r in rows], [r.replace('03092420 00000008 T navigation_event','030925fc 00000008 T navigation_event') for r in rows]]:
+  for changed in [rows+[rows[-1]], [r.replace(' T navigation_event',' B navigation_event') for r in rows], [r.replace('03092420 00000008 T navigation_event','030925fc 00000008 T navigation_event') for r in rows]]:
    with self.subTest(rows=changed),self.assertRaises(ValueError):bind('\n'.join(changed),payload)
 
 
@@ -50,7 +49,7 @@ class ResidentBindingTests(unittest.TestCase):
    digest=hashlib.sha256(payload).hexdigest()
    self.assertEqual(json.loads((out/'playback.bind').read_text()),{'bytes':len(payload),'sha256':digest})
    self.assertIn(digest,(out/'browser_playback.h').read_text())
-   self.assertIn('#define BOOK_MENU_ACTIVE_ADDR 0x3092762',(out/'browser_playback.h').read_text())
+   self.assertIn('#define BOOK_NAV_EVENT_ADDR 0x3092420',(out/'browser_playback.h').read_text())
    with mock.patch.object(sys,'argv',['binding',str(out)]), mock.patch('subprocess.run',side_effect=lambda args,check:Path(args[-1]).write_bytes(payload+b'stale')):
     with self.assertRaisesRegex(ValueError,'ELF and payload disagree'):
      exec(compile(source,'<browser binding>','exec'),{'__name__':'__main__'})

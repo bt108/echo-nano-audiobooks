@@ -31,7 +31,7 @@ browser_sort_select_bridge:
     .word 0x0307b077
 
 /* Same frame and continuations as the resident navigation_event_bridge.
- * browser_book_event runs cold preparation before the resident dispatcher. */
+ * browser_book_event delegates to the resident dispatcher. */
 .global browser_book_event_bridge
 .thumb_func
 browser_book_event_bridge:

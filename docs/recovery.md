@@ -85,8 +85,8 @@ Related documents:
   freeze at the end of Bhagavad Lila Part 3 on that build; volume and power
   still worked. It is an open bug, not a passing build.
 - Automatic book preparation was exercised on device and failed on the user's
-  card; prepared books need tools/prepare_book.py on a computer. It is still in
-  browser_sort pending removal.
+  card; prepared books need tools/prepare_book.py on a computer. Automatic
+  preparation was removed from browser_sort in step 2.
 
 Current device state may differ from historical notes. Before staging a new
 build, check the installed About/date, the actual internal root for leftover
