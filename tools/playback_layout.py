@@ -1,4 +1,4 @@
-"""Checked, in-memory staging for Phase2 integration tests; no release CLI yet."""
+"""Checked, in-memory staging for firmware integration tests."""
 import hashlib
 import struct
 from rknano_fw import Image
@@ -585,7 +585,7 @@ def integrate(stock_data,input_data,directory,date,sort_directory=None):
         offset,_=image.region(33,address)
         if image.d[offset:offset+4]!=encode_t32_branch(address,target,False):
             raise ValueError('P1b scope branch changed')
-    from approved_icons import apply_icons
+    from icons import apply_icons
     from rknano_fw import LANGS
     apply_icons(image,stock)
     for language in range(len(LANGS)):

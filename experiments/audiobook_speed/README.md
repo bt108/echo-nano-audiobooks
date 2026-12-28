@@ -4,8 +4,8 @@
 small integer pitch-period overlap-add core for approximately 1x, 1.25x, 1.5x,
 1.75x and 2x speech playback. It does not establish speech quality, real-time
 performance, device audio compatibility or safe installation. See
-[the integration checkpoint](../../docs/speed-integration-checkpoint.md)
-for the current firmware verification status.
+[docs/development.md](../../docs/development.md) for firmware context and
+[docs/recovery.md](../../docs/recovery.md) for device test history.
 
 The user prioritizes clear speech and efficient processing over exact speed
 multipliers. Rational settings are inexpensive bookkeeping; they are not a
@@ -181,8 +181,7 @@ consume/produce counts and bounds, and shares stereo timing decisions. It does
 not call or copy upstream's unsafe lite flush behavior.
 
 The pinned upstream source, failing ASan repro and hashes are preserved in
-ignored `builds/research/speed/sonic-feasibility/`. Background findings:
-[feasibility investigation](../../docs/speed-dsp-feasibility.md).
+ignored `builds/research/speed/sonic-feasibility/`.
 
 
 ## Native packet mapping API

@@ -9,7 +9,7 @@ python3 - "$out" <<'ICONS'
 from pathlib import Path
 import sys
 sys.path.insert(0, 'tools')
-from approved_icons import icon_bytes
+from icons import icon_bytes
 Path(sys.argv[1], 'navigation_icons.inc').write_text('\n'.join(
     'static const u8 navigation_%s_icon[40]={%s};' % (name, ','.join(map(str, icon_bytes(kind))))
     for name,kind in [('book','books'),('meditation','meditation')]))

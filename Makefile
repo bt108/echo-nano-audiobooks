@@ -78,7 +78,7 @@ audiobook: build playback-core browser-sort
 	$(PY) tools/build_audiobook.py --stock $(FW) --base $(OUT) --date $(AUDIOBOOK_DATE)
 
 test: audiobook recovery
-	$(PY) -m unittest discover -s tests -v
+	$(PY) tools/run_tests.py
 
 verify:
 	$(FWTOOL) crc $(OUT)

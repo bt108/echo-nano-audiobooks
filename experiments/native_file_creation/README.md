@@ -15,7 +15,7 @@ exFAT's ignored create failure, and exFAT duplicate insertion. Directory
 resolution and selected disk-boundary operations are mocked. This original wrapper probe does not exercise actual allocation or write/close
 persistence. The sector-backed harness below covers those native paths; full
 crash consistency and hardware behavior remain untested.
-See [the investigation](../../docs/automatic-book-preparation-investigation.md).
+Scheduled for removal with automatic book preparation (see PLAN.md).
 
 ## Sector-backed harness
 

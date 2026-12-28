@@ -1,0 +1,77 @@
+{
+  "format": "echo-nano-icons-v1",
+  "icons": [
+    {
+      "id": "settings",
+      "bitmap_hex": "00000080c0780888cc6666cc880878c08000000000000001031e10113366663311101e0301000000",
+      "bitmap_sha256": "834e300604c1c4345e7e1639b4401da8c604c0e12c5ffaa7f8d59e8356dcc0fd",
+      "target": {
+        "module": 0,
+        "address": 50802135,
+        "expected_hex": "00000000040af8f80a04003ee2fee23e000000000000000020501f1f50200000637f630000000000"
+      }
+    },
+    {
+      "id": "files",
+      "bitmap_hex": "000000f0fc0404040c181010101010f0c00000000000000f1f101010101010101010101f0f000000",
+      "bitmap_sha256": "58fe7c1f0b21b91b0f1a4ede7735b3be91f682b4990963157e1f975e9eeebb56",
+      "target": {
+        "module": 0,
+        "address": 50802175,
+        "expected_hex": "000000f0182c2424242c181010101010f00000000000001f1010101010101010101010101f000000"
+      }
+    },
+    {
+      "id": "library",
+      "bitmap_hex": "00000000009800009898989898989898000000000000000000190000191919191919191900000000",
+      "bitmap_sha256": "1d8a937872cb38d19a58d9f923dbbff7057f8aae41e362062ca4c687e11565e3",
+      "target": {
+        "module": 0,
+        "address": 50802095,
+        "expected_hex": "0000cccc00cccccccccc000000fe0e18f860000000000c0c000c0c0c30787878783f000101000000"
+      }
+    },
+    {
+      "id": "play",
+      "bitmap_hex": "00000000000000f8f80c0c04040404fefc000000000000183c66663f1f00000c1f11111f0f000000",
+      "bitmap_sha256": "f2b01e490f08a394b281be965e9ea7a6ba76331db7de8da07dd90ae9fd90105f",
+      "target": {
+        "module": 0,
+        "address": 50802015,
+        "expected_hex": "000000000000808080fe0c183060c0000000000000000000000306060703306868783f0000000000"
+      }
+    },
+    {
+      "id": "musicsettings",
+      "bitmap_hex": "0000080888c848c88808081c2622261c080800000000212123242424232121719989997121210000",
+      "bitmap_sha256": "211856e523ee25f89c5e16e26fe7f38815605e189b514def228f1588004b93c7",
+      "target": {
+        "module": 0,
+        "address": 50802055,
+        "expected_hex": "000000387cfefe7c3800000000fe0e18f860000000000e0f0f0f0f0f0f2e7078783f000101000000"
+      }
+    },
+    {
+      "id": "shuffle",
+      "bitmap_hex": "000000181818302080e03018185a7e3c180000000000001818080c0603000c08185a7e3c18000000",
+      "bitmap_sha256": "ee76c8a033c8fcbdbbe7439315c3becb07f0885bdad3c3381ca9abbff1a4ef56",
+      "target": {
+        "module": 21,
+        "address": 50828572,
+        "expected_hex": "00000000387cfee6c6c6c6c6868e8c0800000000000000001838787061616161737f3f1e00000000"
+      }
+    },
+    {
+      "id": "books",
+      "bitmap_hex": "0000f0084848488810f0f0108848484808f0000000001f1012121214203f3f2014121212101f0000",
+      "bitmap_sha256": "0d9d1d3a9938b0e4d85b81df23cd079909b5df9733c0b5dedcab5f4da1ca12fb",
+      "target": null
+    },
+    {
+      "id": "meditation",
+      "bitmap_hex": "000000000000808098fcbe9880000000000000000000000040407f60676060617f40404000000000",
+      "bitmap_sha256": "3cee197e6eeec4ea9566bbeb76e9a2ece276fd6068e67ced7bc5101fa2e7a422",
+      "target": null
+    }
+  ]
+}
